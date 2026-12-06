@@ -46,6 +46,7 @@ LEAD = "Building better"
 WORDS = ["healthcare", "education", "lives"]
 META = ["Junior at Emerson High School", "McKinney, TX"]
 PAGE_INK = "#2b2420"
+SKY = ['M0 100H106', 'M3 100V80H9V72H15V100', 'M17 100V58H25V100', 'M28 100L31 46H41L44 100M31 60L41 76M41 60L31 76', 'M33 46V35M39 46V35', 'M46 100V70H54V100', 'M57 100V40H62V30H66V22H74V32H78V100', 'M68 22V9M72 22V12', 'M81 100V56H84V46H87V38L88.5 27L90 38V100', 'M93 100V78H104V100', 'M10 108h12M36 112h16M64 108h14M88 112h10']
 FACE = ["M26 46c-.8 15 9 26.4 22.6 26.2C62 72 71.4 60.6 70.4 45.6",
         "M25.6 44.6c-4-1.8-5.6 6.6-.4 8.4M70.8 44.4c4-1.6 5.4 6.8.2 8.4",
         "M24.6 42c-6-4-2.6-13 3.8-11.4-2.6-6.8 5.6-11.4 9.8-6.2 1.2-6.6 10.4-7.6 12.4-1.6 3-5.4 11.4-3.2 10.8 3 5.8-2 10 4.4 6.6 9 5.4 1.4 5.4 8.6.6 10.4",
@@ -77,6 +78,10 @@ def oval(cx, cy, rx, ry):
 DOODLES = [
     (712, 62, 1.7, -8, ["M5.4 5.2c9.6-1.4 19.6-1.2 29.4.4 1 5.2.8 10.6-.4 15.8-5.6.8-11.2 1-16.8.6l-5.8 5.4.6-5.8c-2.4-.2-4.8-.6-7-1.2-1-5-.9-10.2 0-15.2z",
                          "M13.2 9.8v8.2M13.4 13.8c2.2-2.2 5-1.6 5 1.2v3M23 13.4v4.6M23 9.6v.4M28.4 9.2l-.2 6M28.2 18.4v.3"], 1.4),
+    (742, 296, 1.5, -6, ["M5.2 10.4c9.8-.8 19.8-.8 29.8.2.6 5.8.5 11.6-.3 17.4-9.8.6-19.6.5-29.3-.3-.6-5.8-.6-11.6-.2-17.3z",
+                         "M14.4 10.2c-.4-4.2.6-6 3.2-6.2l5.2.1c2.4.3 3.2 2 2.9 6.1M5.4 17.6c9.8 2.2 19.6 2.1 29.4-.2M18.2 17.4v3.4h3.8v-3.3"], 2.2),
+    (640, 52, 1.3, 0, ["M10 2c.6 5 2.2 6.8 7 7.6-4.8.8-6.4 2.6-7 7.6-.6-5-2.2-6.8-7-7.6 4.8-.8 6.4-2.6 7-7.6z"], 1.2),
+    (0, 0, 1, 0, ["M738 104c-6 22-30 34-62 30", "M686 124l-11 10 14 5"], 1.6),
     (902, 282, 1.9, 5, ["M4.8 5.2c10.2-.8 20.4-.7 30.6.3.7 7 .6 14-.3 21-10 .7-20.1.6-30.1-.3-.7-7-.7-14-.2-21z",
                          "M5 11.4c10.1.5 20.2.5 30.3-.1M8.6 8.3v.3M12 8.3v.3M18.4 15.6l1 9 2.4-3 3.8-.4z"], 1.8),
 ]
@@ -99,7 +104,7 @@ def header():
     total = slot * len(WORDS)
     size = 58
     lead_x, base = 132, 278
-    word_x = lead_x + text_w("InstrumentSerif-Italic.woff2", LEAD + " ", size) + 26
+    word_x = lead_x + text_w("InstrumentSerif-Italic.woff2", LEAD + " ", size) + 4
 
     words, loops = [], []
     for i, word in enumerate(WORDS):
@@ -136,8 +141,15 @@ def header():
     meta = '<tspan fill="#b9a493">  ·  </tspan>'.join(f'<tspan>{escape(m)}</tspan>' for m in META)
     css = (font_face("Serif", "InstrumentSerif-Regular.woff2", NAME)
            + font_face("SerifI", "InstrumentSerif-Italic.woff2", LEAD + "".join(WORDS))
-           + font_face("Mono", "DepartureMono-Regular.woff2", " · ".join(META) + "TX"))
-    face = "".join(f'<path d="{d}"/>' for d in FACE)
+           + font_face("Mono", "DepartureMono-Regular.woff2", " · ".join(META) + "CHICAGO"))
+    cyc = 11.0
+    sky = []
+    for i, d in enumerate(SKY):
+        a, b = (.4 + i * .42) / cyc, (.4 + i * .42 + .55) / cyc
+        sky.append(f'<path pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" d="{d}">'
+                   f'<animate attributeName="stroke-dashoffset" dur="{cyc}s" repeatCount="indefinite" '
+                   f'keyTimes="0;{a:.4f};{b:.4f};{9.6 / cyc:.4f};1" values="1;1;0;0;1"/></path>')
+    face = "".join(sky)
     # postage stamp: cream card with bites taken out of its edges
     sx, sy, sw, sh = 880, 92, 128, 150
     bites = "".join(f'<circle cx="{sx + k * 12.8:.1f}" cy="{y}" r="4.2"/>' for k in range(11) for y in (sy, sy + sh))
@@ -171,15 +183,15 @@ def header():
   <path d="M1056 44 V420 l-13 -12 -13 12 V44 Z" fill="#b23a2b"/>
   <text x="126" y="176" class="s" font-size="112" fill="{PAGE_INK}" letter-spacing="-1">{NAME}</text>
   <text x="{lead_x}" y="{base}" class="si" font-size="{size}" fill="{PAGE_INK}">{LEAD}</text>
-  {"".join(loops)}{"".join(words)}
+  {"".join(words)}
   <text x="{lead_x + 2}" y="346" class="m" font-size="17" fill="#9a5a48">{meta}</text>
   {doodle_svg()}
   <g class="stamp"><g transform="rotate(7 944 167)">
     <rect x="{sx}" y="{sy}" width="{sw}" height="{sh}" fill="#fbf7ee"/>
     <g fill="{PAPER}">{bites}</g>
     <rect x="{sx + 11}" y="{sy + 11}" width="{sw - 22}" height="{sh - 22}" fill="none" stroke="{INK}" stroke-width="2"/>
-    <g transform="translate({sx + 18} {sy + 12}) scale(.96)" fill="none" stroke="{INK}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">{face}</g>
-    <text x="{sx + sw / 2}" y="{sy + sh - 22}" class="m" font-size="14" fill="{INK}" text-anchor="middle">TX</text>
+    <g transform="translate({sx + 11} {sy + 10})" fill="none" stroke="{INK}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{face}</g>
+    <text x="{sx + sw / 2}" y="{sy + sh - 17}" class="m" font-size="12" fill="{INK}" text-anchor="middle">CHICAGO</text>
   </g></g>
 </g></g>
 </svg>'''
