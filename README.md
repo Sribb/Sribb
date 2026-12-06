@@ -25,7 +25,9 @@ Helped build their core interviewing systems and outreach systems.
 
 **Foundation Wealth Partners** · Intern · Dec 2025 to Jan 2026
 
-### Sakura Desk
+### Open source projects
+
+**[Sakura Desk](https://github.com/Sribb/sakura-desk)**
 
 <a href="https://github.com/Sribb/sakura-desk"><img src="assets/desk.svg" width="100%" alt="Sakura Desk: every tab is its own Claude Code, and each prompt becomes a card you answer from anywhere"></a>
 
@@ -51,3 +53,7 @@ A living cherry-blossom world for the Mac Terminal, and the desk I run all my Cl
 Runner-up · SpacetimeDB Launchpad Hackathon ($5,000)  
 National semifinalist · IncubatorEDU (top 10 of 2,500)  
 1st · DECA State, Principles of Entrepreneurship
+
+### Why my commit graph looks quiet
+
+Most of what I build doesn't show up here. Euphoria's code lives on its team account, and a lot of my other work sits in private repos. For a while my commits also went out under an email that wasn't linked to this profile, so GitHub never counted them. That's fixed now, so this graph should fill in from here on.

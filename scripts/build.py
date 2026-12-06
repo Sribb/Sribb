@@ -40,83 +40,148 @@ def mono_w(text, size):
     return len(text) * size * MONO_ADV
 
 
-# ------------------------------------------------------------------ header
+# ------------------------------------------------------------------ header (sketchbook page)
 NAME = "Sriyan Bodla"
-PREFIX = "building better "
+LEAD = "Building better"
 WORDS = ["healthcare", "education", "lives"]
 META = ["Junior at Emerson High School", "McKinney, TX"]
+PAGE_INK = "#2b2420"
+FACE = ["M26 46c-.8 15 9 26.4 22.6 26.2C62 72 71.4 60.6 70.4 45.6",
+        "M25.6 44.6c-4-1.8-5.6 6.6-.4 8.4M70.8 44.4c4-1.6 5.4 6.8.2 8.4",
+        "M24.6 42c-6-4-2.6-13 3.8-11.4-2.6-6.8 5.6-11.4 9.8-6.2 1.2-6.6 10.4-7.6 12.4-1.6 3-5.4 11.4-3.2 10.8 3 5.8-2 10 4.4 6.6 9 5.4 1.4 5.4 8.6.6 10.4",
+        "M33.2 37.4c2.4 2 5.4 1.6 7.2-.8M47.2 35c2 2.4 5.4 2.4 7.4.2",
+        "M40.4 60.2c4.6 4.4 11.4 4.4 15.6-.4"]
+
+
+def text_w(file, text, size):
+    font = TTFont(os.path.join(HERE, "fonts", file))
+    cmap, hmtx, upm = font.getBestCmap(), font["hmtx"], font["head"].unitsPerEm
+    return sum(hmtx[cmap[ord(c)]][0] for c in text) * size / upm
+
+
+def oval(cx, cy, rx, ry):
+    """A hand-drawn loop: starts top-left, goes round once and overshoots, like a pen circling a word."""
+    import math
+    pts = []
+    for k in range(81):
+        a = math.radians(200 + k * 5)                        # a little over one turn
+        wob = 1 + .03 * math.sin(k * .45) + .07 * max(0, k - 70) / 10
+        pts.append((cx + rx * wob * math.cos(a), cy + ry * wob * math.sin(a) - (k * .12)))
+    d = f"M{pts[0][0]:.1f} {pts[0][1]:.1f}"
+    for x, y in pts[1:]:
+        d += f" L{x:.1f} {y:.1f}"
+    return d
+
+
+# the site's nav doodles (hi bubble, browser window, pixel heart), drawn in ink on the page
+DOODLES = [
+    (712, 62, 1.7, -8, ["M5.4 5.2c9.6-1.4 19.6-1.2 29.4.4 1 5.2.8 10.6-.4 15.8-5.6.8-11.2 1-16.8.6l-5.8 5.4.6-5.8c-2.4-.2-4.8-.6-7-1.2-1-5-.9-10.2 0-15.2z",
+                         "M13.2 9.8v8.2M13.4 13.8c2.2-2.2 5-1.6 5 1.2v3M23 13.4v4.6M23 9.6v.4M28.4 9.2l-.2 6M28.2 18.4v.3"], 1.4),
+    (902, 282, 1.9, 5, ["M4.8 5.2c10.2-.8 20.4-.7 30.6.3.7 7 .6 14-.3 21-10 .7-20.1.6-30.1-.3-.7-7-.7-14-.2-21z",
+                         "M5 11.4c10.1.5 20.2.5 30.3-.1M8.6 8.3v.3M12 8.3v.3M18.4 15.6l1 9 2.4-3 3.8-.4z"], 1.8),
+]
+HEART = "M10 4h8v4h4V4h8v4h4v8h-4v4h-4v4h-4v4h-4v-4h-4v-4h-4v-4H6V8h4z"
+
+
+def doodle_svg():
+    out = []
+    for x, y, sc, rot, paths, delay in DOODLES:
+        body = "".join(f'<path class="draw" style="animation-delay:{delay + .25 * i:.2f}s" pathLength="1" d="{d}"/>' for i, d in enumerate(paths))
+        out.append(f'<g transform="translate({x} {y}) rotate({rot}) scale({sc})" fill="none" stroke="{INK}" '
+                   f'stroke-width="{2.2 / sc * 1.3:.2f}" stroke-linecap="round" stroke-linejoin="round">{body}</g>')
+    out.append(f'<g class="pop" transform="translate(826 318) rotate(-10) scale(1.15)"><path d="{HEART}" fill="{INK}"/></g>')
+    return "".join(out)
 
 
 def header():
-    W, H = 1200, 380
-    x0, size = 72, 30
-    cw = size * MONO_ADV
-    wx = x0 + cw * 2 + mono_w(PREFIX, size)              # "> " then the prefix
-    slot, n = 4.0, len(WORDS)
-    total = slot * n
-    parts = []
+    W, H = 1200, 430
+    slot = 3.4
+    total = slot * len(WORDS)
+    size = 58
+    lead_x, base = 132, 278
+    word_x = lead_x + text_w("InstrumentSerif-Italic.woff2", LEAD + " ", size) + 26
+
+    words, loops = [], []
     for i, word in enumerate(WORDS):
-        # one slot per word: type it, hold, delete it. Discrete steps = one character at a time.
-        steps, times = [], []
         t0 = i * slot
-        type_end, hold_end, del_end = t0 + 1.0, t0 + 3.1, t0 + 3.5
-        steps.append(0); times.append(0.0)
-        for k in range(1, len(word) + 1):
-            steps.append(k); times.append(t0 + (type_end - t0) * k / len(word))
-        for k in range(len(word) - 1, -1, -1):
-            steps.append(k); times.append(hold_end + (del_end - hold_end) * (len(word) - k) / len(word))
-        if times[-1] < total:
-            steps.append(0); times.append(total)
-        kt = ";".join(f"{t / total:.4f}" for t in times)
-        widths = ";".join(f"{s * cw:.1f}" for s in steps)
-        parts.append((word, kt, widths, steps, times))
+        f = lambda t: f"{max(0, min(t, total)) / total:.4f}"
+        keys = ["0", f(t0), f(t0 + .3), f(t0 + slot - .35), f(t0 + slot - .05), "1"]
+        op = "0;0;1;1;0;0"
+        dy = "14;14;0;0;-8;-8"
+        w = text_w("InstrumentSerif-Italic.woff2", word, size)
+        L = 2 * 3.1416 * ((w / 2 + 22) + 40) / 2 * 1.12 + 40
+        words.append(
+            f'<text x="{word_x:.1f}" y="{base}" class="si" font-size="{size}" fill="{INK}" opacity="0">{escape(word)}'
+            f'<animate attributeName="opacity" dur="{total}s" repeatCount="indefinite" keyTimes="{";".join(keys)}" values="{op}"/>'
+            f'<animateTransform attributeName="transform" type="translate" additive="sum" dur="{total}s" repeatCount="indefinite" '
+            f'keyTimes="{";".join(keys)}" values="{";".join("0 " + v for v in dy.split(";"))}" calcMode="spline" '
+            f'keySplines="0 0 1 1;.2 .8 .2 1;0 0 1 1;.6 0 .8 .4;0 0 1 1"/></text>')
+        cx, cy = word_x + w / 2, base - size * .3
+        lk = ["0", f(t0 + .35), f(t0 + 1.05), f(t0 + slot - .35), f(t0 + slot - .05), "1"]
+        loops.append(
+            f'<g opacity="0"><animate attributeName="opacity" dur="{total}s" repeatCount="indefinite" keyTimes="{";".join(keys)}" values="{op}"/>'
+            f'<path d="{oval(cx, cy, w / 2 + 24, size * .52)}" fill="none" stroke="{INK}" stroke-width="3" stroke-linecap="round" '
+            f'stroke-dasharray="{L:.0f}" stroke-dashoffset="{L:.0f}">'
+            f'<animate attributeName="stroke-dashoffset" dur="{total}s" repeatCount="indefinite" keyTimes="{";".join(lk)}" '
+            f'values="{L:.0f};{L:.0f};0;0;0;{L:.0f}" calcMode="spline" keySplines="0 0 1 1;.6 0 .2 1;0 0 1 1;0 0 1 1;0 0 1 1"/></path>'
+            # three pen ticks off the top right of the loop
+            + "".join(
+                f'<path d="M{cx + w / 2 + 30 + 9 * j:.1f} {cy - size * .62 - 6 + 9 * abs(j - 1):.1f} l{6 + 2 * j} {-10 + 3 * j}" '
+                f'stroke="{INK}" stroke-width="3" stroke-linecap="round" opacity="0">'
+                f'<animate attributeName="opacity" dur="{total}s" repeatCount="indefinite" '
+                f'keyTimes="0;{f(t0 + 1.0 + .08 * j)};{f(t0 + 1.1 + .08 * j)};{f(t0 + slot - .35)};{f(t0 + slot - .05)};1" values="0;0;1;1;0;0"/></path>'
+                for j in range(3))
+            + '</g>')
 
-    # the cursor follows the typed text across all three words
-    cur_t, cur_x = [], []
-    for word, _, _, steps, times in parts:
-        for s, t in zip(steps, times):
-            cur_t.append(t); cur_x.append(wx + s * cw)
-    pairs = sorted(set(zip(cur_t, cur_x)))
-    dedup = []
-    for t, x in pairs:
-        if dedup and abs(dedup[-1][0] - t) < 1e-6:
-            dedup[-1] = (t, x)
-        else:
-            dedup.append((t, x))
-    if dedup[0][0] > 0:
-        dedup.insert(0, (0.0, wx))
-    if dedup[-1][0] < total:
-        dedup.append((total, dedup[-1][1]))
-    ckt = ";".join(f"{t / total:.4f}" for t, _ in dedup)
-    cvals = ";".join(f"{x:.1f}" for _, x in dedup)
-
-    mono_text = "> " + PREFIX + "".join(WORDS) + " · ".join(META)
+    meta = '<tspan fill="#b9a493">  ·  </tspan>'.join(f'<tspan>{escape(m)}</tspan>' for m in META)
     css = (font_face("Serif", "InstrumentSerif-Regular.woff2", NAME)
-           + font_face("Mono", "DepartureMono-Regular.woff2", mono_text))
-    clips, words = [], []
-    for i, (word, kt, widths, _, _) in enumerate(parts):
-        clips.append(f'<clipPath id="w{i}"><rect x="{wx:.1f}" y="{218}" height="48" width="0">'
-                     f'<animate attributeName="width" dur="{total}s" repeatCount="indefinite" calcMode="discrete" '
-                     f'keyTimes="{kt}" values="{widths}"/></rect></clipPath>')
-        words.append(f'<text x="{wx:.1f}" y="252" class="m" fill="{INK}" clip-path="url(#w{i})">{escape(word)}</text>')
-    meta = '<tspan fill="#5a534d">  ·  </tspan>'.join(f'<tspan>{escape(m)}</tspan>' for m in META)
-    underline = "M74 168 C 220 160, 380 176, 560 166 S 660 160, 686 164"
+           + font_face("SerifI", "InstrumentSerif-Italic.woff2", LEAD + "".join(WORDS))
+           + font_face("Mono", "DepartureMono-Regular.woff2", " · ".join(META) + "TX"))
+    face = "".join(f'<path d="{d}"/>' for d in FACE)
+    # postage stamp: cream card with bites taken out of its edges
+    sx, sy, sw, sh = 880, 92, 128, 150
+    bites = "".join(f'<circle cx="{sx + k * 12.8:.1f}" cy="{y}" r="4.2"/>' for k in range(11) for y in (sy, sy + sh))
+    bites += "".join(f'<circle cx="{x}" cy="{sy + k * 12.5:.1f}" r="4.2"/>' for k in range(13) for x in (sx, sx + sw))
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="{NAME}: building better healthcare, education, lives">
 <style>{css}
-.s{{font-family:'Serif',Georgia,serif}} .m{{font-family:'Mono',ui-monospace,monospace;font-size:{size}px}}
-.blink{{animation:b 1.05s steps(1) infinite}} @keyframes b{{50%{{opacity:0}}}}
-.pen{{stroke-dasharray:700;stroke-dashoffset:700;animation:pen 1.4s .3s cubic-bezier(.6,0,.2,1) forwards}} @keyframes pen{{to{{stroke-dashoffset:0}}}}
+.s{{font-family:'Serif',Georgia,serif}} .si{{font-family:'SerifI','Serif',Georgia,serif;font-style:italic}} .m{{font-family:'Mono',ui-monospace,monospace}}
+.open{{transform-origin:600px 215px;animation:open 1.1s cubic-bezier(.2,.8,.2,1) both}} @keyframes open{{from{{opacity:0;transform:translateY(18px) rotate(-3deg)}}}}
+.draw{{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .9s cubic-bezier(.6,0,.3,1) forwards}} @keyframes draw{{to{{stroke-dashoffset:0}}}}
+.pop{{opacity:0;animation:pop .4s 2.3s cubic-bezier(.3,1.7,.5,1) forwards}} @keyframes pop{{to{{opacity:1}}}}
+.stamp{{transform-origin:944px 167px;animation:stamp .5s .9s cubic-bezier(.3,1.6,.5,1) both}} @keyframes stamp{{from{{opacity:0;transform:scale(1.5) rotate(-12deg)}}}}
 </style>
-<defs>{"".join(clips)}
-<pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#2a2725"/></pattern></defs>
+<defs>
+<filter id="leather" x="0" y="0" width="100%" height="100%"><feTurbulence type="turbulence" baseFrequency=".018 .026" numOctaves="3" seed="11"/>
+<feDiffuseLighting surfaceScale="5" diffuseConstant="1.05" lighting-color="#fff"><feDistantLight azimuth="225" elevation="58"/></feDiffuseLighting>
+<feComposite in2="SourceGraphic" operator="arithmetic" k1="1"/></filter>
+<pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="#c3bfd3" stroke-width="1.4"/></pattern>
+<linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset=".12" stop-color="#fff"/><stop offset=".72" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<mask id="gridfade"><rect x="0" y="0" width="{W}" height="{H}" fill="url(#fade)"/></mask>
+<pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#2a2725"/></pattern>
+<filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#000" flood-opacity=".45"/></filter>
+</defs>
 <rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="22" fill="{NIGHT}" stroke="{EDGE}"/>
 <rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="22" fill="url(#dots)" opacity=".55"/>
-<text x="68" y="148" class="s" font-size="112" fill="{CREAM}" letter-spacing="-1">{NAME}</text>
-<path class="pen" d="{underline}" fill="none" stroke="{INK}" stroke-width="5" stroke-linecap="round"/>
-<text x="{x0}" y="252" class="m"><tspan fill="{INK}">&gt;</tspan><tspan fill="{SOFT}"> {escape(PREFIX)}</tspan></text>
-{"".join(words)}
-<rect class="blink" x="{wx:.1f}" y="226" width="{cw * .62:.1f}" height="32" fill="{INK}"><animate attributeName="x" dur="{total}s" repeatCount="indefinite" calcMode="discrete" keyTimes="{ckt}" values="{cvals}"/></rect>
-<text x="{x0}" y="322" class="m" font-size="18" fill="{DIM}" style="font-size:18px">{meta}</text>
+<g class="open"><g transform="rotate(-1.2 600 215)">
+  <rect x="58" y="30" width="1084" height="368" rx="16" fill="{INK}" filter="url(#shadow)"/>
+  <rect x="58" y="30" width="1084" height="368" rx="16" fill="{INK}" filter="url(#leather)"/>
+  <path d="M76 384 H1124" stroke="#e8d3bf" stroke-width="3"/><path d="M78 389 H1122" stroke="#dcc5af" stroke-width="2"/>
+  <rect x="74" y="44" width="1052" height="338" rx="6" fill="{PAPER}"/>
+  <rect x="74" y="44" width="1052" height="338" rx="6" fill="url(#grid)" mask="url(#gridfade)"/>
+  <path d="M1056 44 V420 l-13 -12 -13 12 V44 Z" fill="#b23a2b"/>
+  <text x="126" y="176" class="s" font-size="112" fill="{PAGE_INK}" letter-spacing="-1">{NAME}</text>
+  <text x="{lead_x}" y="{base}" class="si" font-size="{size}" fill="{PAGE_INK}">{LEAD}</text>
+  {"".join(loops)}{"".join(words)}
+  <text x="{lead_x + 2}" y="346" class="m" font-size="17" fill="#9a5a48">{meta}</text>
+  {doodle_svg()}
+  <g class="stamp"><g transform="rotate(7 944 167)">
+    <rect x="{sx}" y="{sy}" width="{sw}" height="{sh}" fill="#fbf7ee"/>
+    <g fill="{PAPER}">{bites}</g>
+    <rect x="{sx + 11}" y="{sy + 11}" width="{sw - 22}" height="{sh - 22}" fill="none" stroke="{INK}" stroke-width="2"/>
+    <g transform="translate({sx + 18} {sy + 12}) scale(.96)" fill="none" stroke="{INK}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">{face}</g>
+    <text x="{sx + sw / 2}" y="{sy + sh - 22}" class="m" font-size="14" fill="{INK}" text-anchor="middle">TX</text>
+  </g></g>
+</g></g>
 </svg>'''
 
 
