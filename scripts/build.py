@@ -44,7 +44,7 @@ def mono_w(text, size):
 NAME = "Sriyan Bodla"
 PREFIX = "building better "
 WORDS = ["healthcare", "education", "lives"]
-META = ["McKinney, TX", "Founder of Euphoria and Solace", "Junior at Emerson High School"]
+META = ["Junior at Emerson High School", "McKinney, TX"]
 
 
 def header():

@@ -12,10 +12,10 @@
 
 ### Building
 
-**[Euphoria](https://www.euphoriainv.com)** · Founder  
+**[Euphoria](https://www.euphoriainv.com)**  
 A gamified investing app with pixel story lessons and paper trading. 15,000+ users, 3,000+ active every month, live on the web and the App Store.
 
-**[Solace](https://mysolaceclinic.com)** · Founder  
+**[Solace](https://mysolaceclinic.com)**  
 AI patient intake and triage for emergency departments. Patients describe their symptoms in their own language and clinicians get a pre-brief. 1st at HackAmerica (1 of 575) and HackFW.
 
 ### Experience
