@@ -46,7 +46,21 @@ LEAD = "Building better"
 WORDS = ["healthcare", "education", "lives"]
 META = ["Junior at Emerson High School", "McKinney, TX"]
 PAGE_INK = "#2b2420"
-SKY = ['M0 100H106', 'M3 100V80H9V72H15V100', 'M17 100V58H25V100', 'M28 100L31 46H41L44 100M31 60L41 76M41 60L31 76', 'M33 46V35M39 46V35', 'M46 100V70H54V100', 'M57 100V40H62V30H66V22H74V32H78V100', 'M68 22V9M72 22V12', 'M81 100V56H84V46H87V38L88.5 27L90 38V100', 'M93 100V78H104V100', 'M10 108h12M36 112h16M64 108h14M88 112h10']
+SKY = [
+    "M0 96H106",                                                     # ground
+    "M2 96V80H10V96",                                                # low block
+    "M12 96V40H22V96M15 46V90M19 46V90",                             # Aon: tall plain slab
+    "M25 96L28.5 30H36.5L40 96M28 40L37 56L29 72L38.5 88M37 40L28 56L36 72L26.5 88",  # Hancock, X bracing
+    "M30.5 30V13M34.5 30V15",                                        # Hancock antennas
+    "M42 96V64H51V96",                                               # mid block
+    "M53 96V48H58V34H62V22H72V34H76V48H78V96",                       # Willis, stepped
+    "M64 22V5M70 22V8",                                              # Willis antennas
+    "M80 96V54H82.5V44H85V34L86.5 20L88 34V44H90.5V54H93V96",        # Trump, setbacks to a spire
+    "M95 96V72H104V96",                                              # low block
+    "M6 101h10M24 101h14M48 101h8M66 101h16M90 101h10M14 105h8M40 105h12M74 105h10",  # water
+    "M8 20q2.5-3 5 0q2.5-3 5 0M42 12q2-2.4 4 0q2-2.4 4 0",           # birds
+    "M0 110H106",                                                    # label rule
+]
 FACE = ["M26 46c-.8 15 9 26.4 22.6 26.2C62 72 71.4 60.6 70.4 45.6",
         "M25.6 44.6c-4-1.8-5.6 6.6-.4 8.4M70.8 44.4c4-1.6 5.4 6.8.2 8.4",
         "M24.6 42c-6-4-2.6-13 3.8-11.4-2.6-6.8 5.6-11.4 9.8-6.2 1.2-6.6 10.4-7.6 12.4-1.6 3-5.4 11.4-3.2 10.8 3 5.8-2 10 4.4 6.6 9 5.4 1.4 5.4 8.6.6 10.4",
@@ -58,20 +72,6 @@ def text_w(file, text, size):
     font = TTFont(os.path.join(HERE, "fonts", file))
     cmap, hmtx, upm = font.getBestCmap(), font["hmtx"], font["head"].unitsPerEm
     return sum(hmtx[cmap[ord(c)]][0] for c in text) * size / upm
-
-
-def oval(cx, cy, rx, ry):
-    """A hand-drawn loop: starts top-left, goes round once and overshoots, like a pen circling a word."""
-    import math
-    pts = []
-    for k in range(81):
-        a = math.radians(200 + k * 5)                        # a little over one turn
-        wob = 1 + .03 * math.sin(k * .45) + .07 * max(0, k - 70) / 10
-        pts.append((cx + rx * wob * math.cos(a), cy + ry * wob * math.sin(a) - (k * .12)))
-    d = f"M{pts[0][0]:.1f} {pts[0][1]:.1f}"
-    for x, y in pts[1:]:
-        d += f" L{x:.1f} {y:.1f}"
-    return d
 
 
 # the site's nav doodles (hi bubble, browser window, pixel heart), drawn in ink on the page
@@ -106,38 +106,19 @@ def header():
     lead_x, base = 132, 278
     word_x = lead_x + text_w("InstrumentSerif-Italic.woff2", LEAD + " ", size) + 4
 
-    words, loops = [], []
+    words = []
     for i, word in enumerate(WORDS):
         t0 = i * slot
         f = lambda t: f"{max(0, min(t, total)) / total:.4f}"
         keys = ["0", f(t0), f(t0 + .3), f(t0 + slot - .35), f(t0 + slot - .05), "1"]
         op = "0;0;1;1;0;0"
         dy = "14;14;0;0;-8;-8"
-        w = text_w("InstrumentSerif-Italic.woff2", word, size)
-        L = 2 * 3.1416 * ((w / 2 + 22) + 40) / 2 * 1.12 + 40
         words.append(
             f'<text x="{word_x:.1f}" y="{base}" class="si" font-size="{size}" fill="{INK}" opacity="0">{escape(word)}'
             f'<animate attributeName="opacity" dur="{total}s" repeatCount="indefinite" keyTimes="{";".join(keys)}" values="{op}"/>'
             f'<animateTransform attributeName="transform" type="translate" additive="sum" dur="{total}s" repeatCount="indefinite" '
             f'keyTimes="{";".join(keys)}" values="{";".join("0 " + v for v in dy.split(";"))}" calcMode="spline" '
             f'keySplines="0 0 1 1;.2 .8 .2 1;0 0 1 1;.6 0 .8 .4;0 0 1 1"/></text>')
-        cx, cy = word_x + w / 2, base - size * .3
-        lk = ["0", f(t0 + .35), f(t0 + 1.05), f(t0 + slot - .35), f(t0 + slot - .05), "1"]
-        loops.append(
-            f'<g opacity="0"><animate attributeName="opacity" dur="{total}s" repeatCount="indefinite" keyTimes="{";".join(keys)}" values="{op}"/>'
-            f'<path d="{oval(cx, cy, w / 2 + 24, size * .52)}" fill="none" stroke="{INK}" stroke-width="3" stroke-linecap="round" '
-            f'stroke-dasharray="{L:.0f}" stroke-dashoffset="{L:.0f}">'
-            f'<animate attributeName="stroke-dashoffset" dur="{total}s" repeatCount="indefinite" keyTimes="{";".join(lk)}" '
-            f'values="{L:.0f};{L:.0f};0;0;0;{L:.0f}" calcMode="spline" keySplines="0 0 1 1;.6 0 .2 1;0 0 1 1;0 0 1 1;0 0 1 1"/></path>'
-            # three pen ticks off the top right of the loop
-            + "".join(
-                f'<path d="M{cx + w / 2 + 30 + 9 * j:.1f} {cy - size * .62 - 6 + 9 * abs(j - 1):.1f} l{6 + 2 * j} {-10 + 3 * j}" '
-                f'stroke="{INK}" stroke-width="3" stroke-linecap="round" opacity="0">'
-                f'<animate attributeName="opacity" dur="{total}s" repeatCount="indefinite" '
-                f'keyTimes="0;{f(t0 + 1.0 + .08 * j)};{f(t0 + 1.1 + .08 * j)};{f(t0 + slot - .35)};{f(t0 + slot - .05)};1" values="0;0;1;1;0;0"/></path>'
-                for j in range(3))
-            + '</g>')
-
     meta = '<tspan fill="#b9a493">  ·  </tspan>'.join(f'<tspan>{escape(m)}</tspan>' for m in META)
     css = (font_face("Serif", "InstrumentSerif-Regular.woff2", NAME)
            + font_face("SerifI", "InstrumentSerif-Italic.woff2", LEAD + "".join(WORDS))
@@ -190,8 +171,9 @@ def header():
     <rect x="{sx}" y="{sy}" width="{sw}" height="{sh}" fill="#fbf7ee"/>
     <g fill="{PAPER}">{bites}</g>
     <rect x="{sx + 11}" y="{sy + 11}" width="{sw - 22}" height="{sh - 22}" fill="none" stroke="{INK}" stroke-width="2"/>
-    <g transform="translate({sx + 11} {sy + 10})" fill="none" stroke="{INK}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{face}</g>
-    <text x="{sx + sw / 2}" y="{sy + sh - 17}" class="m" font-size="12" fill="{INK}" text-anchor="middle">CHICAGO</text>
+    <g transform="translate({sx + 11} {sy + 11})" fill="none" stroke="{INK}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">{face}</g>
+    <text x="{sx + sw / 2}" y="{sy + sh - 17}" class="m" font-size="12" fill="{INK}" text-anchor="middle" letter-spacing="1">CHICAGO</text>
+    <rect x="{sx + 34}" y="{sy - 12}" width="60" height="22" fill="#e9b8a4" opacity=".72" transform="rotate(-17 {sx + 64} {sy - 1})"/>
   </g></g>
 </g></g>
 </svg>'''
@@ -203,6 +185,12 @@ def header():
 # prompt cards that pop into the corner and get answered.
 SAKURA, SAKURA_DEEP, LACQUER, KASAGI = "#f4b6cc", "#e48aa8", "#ac3428", "#2c1e20"
 PANES = ["solace", "euphoria", "outreach", "deca"]
+PANE_LINES = [
+    ["> tighten the triage card spacing", "  read  src/triage/Card.tsx", "  edit  Card.tsx  +12 -4", "  → 48 tests passed"],
+    ["> add a lesson on compound interest", "  write lessons/compound.md", "  → build passed"],
+    ["> draft replies for the waiting list", "  read  people.json", "  → 3 drafts ready to review"],
+    ["> quiz me on promotion PIs", "  PR:247  explain public relations"],
+]
 CARD1 = ("Claude · solace", "Wants to run a command", "npm run build", ["Allow", "Deny", "Open chat"])
 CARD2 = ("Claude · outreach", "Has a question for you", "Which layout?", ["Side by side", "Stacked", "Grid"])
 CAPTION = "every tab is its own claude code, inside a living terminal. prompts pop up as cards you answer from anywhere."
@@ -221,7 +209,7 @@ def rng(seed):
 
 def desk():
     W, H = 1200, 640
-    texts = "".join(PANES) + CAPTION + BAR_TEXT + "".join(c[0] + c[1] + c[2] + "".join(c[3]) for c in (CARD1, CARD2))
+    texts = "".join(PANES) + "".join("".join(l) for l in PANE_LINES) + CAPTION + BAR_TEXT + "".join(c[0] + c[1] + c[2] + "".join(c[3]) for c in (CARD1, CARD2))
     css = font_face("Mono", "DepartureMono-Regular.woff2", texts)
     o = []
     # sky: dusk fading down, a few pixel stars and a moon
@@ -255,7 +243,10 @@ def desk():
 
     # the torii and the terminal it holds
     tx0, tx1, ty0, ty1 = 92, 812, 104, 548
-    o.append(f'<rect x="{tx0 - 34}" y="62" width="{tx1 - tx0 + 68}" height="16" rx="3" fill="{KASAGI}"/>')
+    L, R = tx0 - 44, tx1 + 44                                  # kasagi: the top beam, ends swept up
+    o.append(f'<path d="M{L} 52 Q{L + 40} 64 {L + 90} 64 H{R - 90} Q{R - 40} 64 {R} 52 L{R - 6} 74 H{L + 6} Z" fill="{KASAGI}"/>')
+    o.append(f'<path d="M{L} 52 Q{L + 40} 64 {L + 90} 64 H{R - 90} Q{R - 40} 64 {R} 52" fill="none" stroke="#5a3a3e" stroke-width="2"/>')
+    o.append(f'<rect x="{(tx0 + tx1) / 2 - 26}" y="74" width="52" height="30" fill="{KASAGI}"/>')
     o.append(f'<rect x="{tx0 - 20}" y="78" width="{tx1 - tx0 + 40}" height="14" fill="{LACQUER}"/>')
     for px in (tx0 - 12, tx1 - 10):
         o.append(f'<rect x="{px}" y="92" width="22" height="468" fill="{LACQUER}"/><rect x="{px}" y="92" width="6" height="468" fill="#c94a3a"/>')
@@ -271,13 +262,17 @@ def desk():
         active = i == 0
         o.append(f'<rect x="{x}" y="{y}" width="{pw}" height="{ph}" rx="5" fill="#1b181a" stroke="{SAKURA if active else "#332b2f"}" stroke-width="{1.4 if active else 1}"/>')
         o.append(f'<text x="{x + 14}" y="{y + 22}" class="m" font-size="13" fill="{SAKURA if active else DIM}">{name}</text>')
-        for k in range(5):
-            lw = 60 + r() * (pw - 110)
-            ly = y + 40 + k * 21
-            t0, t1 = (i * .9 + k * 1.2) % 9, ((i * .9 + k * 1.2) % 9) + .7
-            o.append(f'<rect x="{x + 14}" y="{ly}" height="8" rx="2" fill="{CREAM if k % 3 else INK}" opacity="{.55 if k % 3 else .8}" width="0">'
-                     f'<animate attributeName="width" dur="10s" repeatCount="indefinite" '
-                     f'keyTimes="0;{t0 / 10:.3f};{t1 / 10:.3f};.95;1" values="0;0;{lw:.0f};{lw:.0f};0"/></rect>')
+        for k, line in enumerate(PANE_LINES[i]):
+            ly = y + 50 + k * 22
+            lw = mono_w(line, 12.5) + 4
+            t0 = (i * .7 + k * 1.3) % 8
+            t1 = t0 + .25 + len(line) * .022                       # typed at a steady speed
+            col = CREAM if line.startswith(">") else "#9fd3a6" if "→" in line else DIM
+            cid = f"ln{i}{k}"
+            o.append(f'<clipPath id="{cid}"><rect x="{x + 12}" y="{ly - 13}" height="18" width="0">'
+                     f'<animate attributeName="width" dur="10s" repeatCount="indefinite" calcMode="linear" '
+                     f'keyTimes="0;{t0 / 10:.3f};{t1 / 10:.3f};.95;1" values="0;0;{lw:.0f};{lw:.0f};0"/></rect></clipPath>')
+            o.append(f'<text x="{x + 14}" y="{ly}" class="m" font-size="12.5" fill="{col}" xml:space="preserve" clip-path="url(#{cid})">{escape(line)}</text>')
         if active:
             o.append(f'<rect x="{x + 14}" y="{y + ph - 26}" width="9" height="15" fill="{SAKURA}"><animate attributeName="opacity" values="1;0;1" dur="1.1s" calcMode="discrete" repeatCount="indefinite"/></rect>')
 
