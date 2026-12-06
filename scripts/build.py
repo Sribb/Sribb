@@ -199,15 +199,14 @@ LINKS = [("site", "sriyanbodla.vercel.app"), ("linkedin", "LinkedIn"), ("devpost
 
 def pill(label, primary=False):
     size, padx = 15, 18
-    w = round(mono_w(label + " ↗", size) + padx * 2 + 16)
+    w = round(mono_w(label + " ↗", size) + padx * 2)
     h = 38
     css = font_face("Mono", "DepartureMono-Regular.woff2", label + " ↗")
     bg, fg, edge = (INK, "#1a0f0c", INK) if primary else (NIGHT, CREAM, "#3a3532")
-    dot = "" if primary else f'<circle cx="{padx}" cy="{h / 2}" r="3.5" fill="{INK}"/>'
-    tx = padx + (0 if primary else 12)
+    tx = padx
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="{escape(label)}">
 <style>{css} .m{{font-family:'Mono',ui-monospace,monospace;font-size:{size}px}}</style>
-<rect x=".75" y=".75" width="{w - 1.5}" height="{h - 1.5}" rx="{h / 2 - 1}" fill="{bg}" stroke="{edge}" stroke-width="1.5"/>{dot}
+<rect x=".75" y=".75" width="{w - 1.5}" height="{h - 1.5}" rx="{h / 2 - 1}" fill="{bg}" stroke="{edge}" stroke-width="1.5"/>
 <text x="{tx}" y="{h / 2 + 5.5}" class="m" fill="{fg}">{escape(label)} <tspan fill="{fg if primary else INK}">↗</tspan></text>
 </svg>'''
 
