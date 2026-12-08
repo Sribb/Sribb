@@ -61,11 +61,6 @@ SKY = [
     "M8 20q2.5-3 5 0q2.5-3 5 0M42 12q2-2.4 4 0q2-2.4 4 0",           # birds
     "M0 110H106",                                                    # label rule
 ]
-FACE = ["M26 46c-.8 15 9 26.4 22.6 26.2C62 72 71.4 60.6 70.4 45.6",
-        "M25.6 44.6c-4-1.8-5.6 6.6-.4 8.4M70.8 44.4c4-1.6 5.4 6.8.2 8.4",
-        "M24.6 42c-6-4-2.6-13 3.8-11.4-2.6-6.8 5.6-11.4 9.8-6.2 1.2-6.6 10.4-7.6 12.4-1.6 3-5.4 11.4-3.2 10.8 3 5.8-2 10 4.4 6.6 9 5.4 1.4 5.4 8.6.6 10.4",
-        "M33.2 37.4c2.4 2 5.4 1.6 7.2-.8M47.2 35c2 2.4 5.4 2.4 7.4.2",
-        "M40.4 60.2c4.6 4.4 11.4 4.4 15.6-.4"]
 
 
 def text_w(file, text, size):
@@ -123,13 +118,13 @@ def header():
     css = (font_face("Serif", "InstrumentSerif-Regular.woff2", NAME)
            + font_face("SerifI", "InstrumentSerif-Italic.woff2", LEAD + "".join(WORDS))
            + font_face("Mono", "DepartureMono-Regular.woff2", " · ".join(META) + "CHICAGO"))
-    cyc = 11.0
+    cyc = 14.0
     sky = []
     for i, d in enumerate(SKY):
         a, b = (.4 + i * .42) / cyc, (.4 + i * .42 + .55) / cyc
         sky.append(f'<path pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" d="{d}">'
                    f'<animate attributeName="stroke-dashoffset" dur="{cyc}s" repeatCount="indefinite" '
-                   f'keyTimes="0;{a:.4f};{b:.4f};{9.6 / cyc:.4f};1" values="1;1;0;0;1"/></path>')
+                   f'keyTimes="0;{a:.4f};{b:.4f};{13.2 / cyc:.4f};1" values="1;1;0;0;1"/></path>')
     face = "".join(sky)
     # postage stamp: cream card with bites taken out of its edges
     sx, sy, sw, sh = 880, 92, 128, 150
@@ -243,14 +238,15 @@ def desk():
 
     # the torii and the terminal it holds
     tx0, tx1, ty0, ty1 = 92, 812, 104, 548
-    L, R = tx0 - 44, tx1 + 44                                  # kasagi: the top beam, ends swept up
-    o.append(f'<path d="M{L} 52 Q{L + 40} 64 {L + 90} 64 H{R - 90} Q{R - 40} 64 {R} 52 L{R - 6} 74 H{L + 6} Z" fill="{KASAGI}"/>')
-    o.append(f'<path d="M{L} 52 Q{L + 40} 64 {L + 90} 64 H{R - 90} Q{R - 40} 64 {R} 52" fill="none" stroke="#5a3a3e" stroke-width="2"/>')
-    o.append(f'<rect x="{(tx0 + tx1) / 2 - 26}" y="74" width="52" height="30" fill="{KASAGI}"/>')
+    L, R = tx0 - 44, tx1 + 44                                  # kasagi: black top beam, ends swept up
+    o.append(f'<path d="M{L} 34 Q{L + 40} 46 {L + 90} 46 H{R - 90} Q{R - 40} 46 {R} 34 L{R - 6} 56 H{L + 6} Z" fill="{KASAGI}"/>')
+    o.append(f'<path d="M{L} 34 Q{L + 40} 46 {L + 90} 46 H{R - 90} Q{R - 40} 46 {R} 34" fill="none" stroke="#6a4448" stroke-width="2"/>')
+    o.append(f'<rect x="{L + 14}" y="56" width="{R - L - 28}" height="9" fill="{LACQUER}"/>')          # shimaki
+    o.append(f'<rect x="{(tx0 + tx1) / 2 - 18}" y="65" width="36" height="13" fill="{LACQUER}"/>')    # gakuzuka
     o.append(f'<rect x="{tx0 - 20}" y="78" width="{tx1 - tx0 + 40}" height="14" fill="{LACQUER}"/>')
     for px in (tx0 - 12, tx1 - 10):
         o.append(f'<rect x="{px}" y="92" width="22" height="468" fill="{LACQUER}"/><rect x="{px}" y="92" width="6" height="468" fill="#c94a3a"/>')
-    o.append(f'<rect x="{tx0 + 10}" y="{ty0 - 8}" width="{tx1 - tx0 - 20}" height="{ty1 - ty0 + 8}" rx="4" fill="#141214"/>')
+    o.append(f'<rect x="{tx0 + 10}" y="{ty0 - 12}" width="{tx1 - tx0 - 20}" height="{ty1 - ty0 + 12}" rx="4" fill="#141214"/>')
 
     # four panes at once (view many), each with lines typing in
     gx, gy, gw, gh = tx0 + 22, ty0 + 6, tx1 - tx0 - 44, 330
@@ -296,8 +292,7 @@ def desk():
         o.append(f'<text x="{x}" y="{by2 + 12}" class="m" font-size="13" fill="{c}">{label}</text>')
         x += mono_w(label, 13) + 14
     o.append(f'<rect x="{tx0 - 20}" y="{ty1 + 2}" width="{tx1 - tx0 + 40}" height="14" fill="{LACQUER}"/>')
-    o.append(f'<rect x="{tx0 + 30}" y="{ty1 + 2}" width="{mono_w(" terminal only ", 11) + 8:.0f}" height="14" fill="#78161c"/>')
-    o.append(f'<text x="{tx0 + 34}" y="{ty1 + 13}" class="m" font-size="11" fill="#ffeee0"> terminal only </text>')
+    o.append(f'<text x="{gx + gw - 8}" y="{by2 + 12}" class="m" font-size="13" fill="{DIM}" text-anchor="end">terminal only</text>')
 
     # petals drifting across everything
     r = rng(11)
@@ -309,7 +304,7 @@ def desk():
                  f'path="M{sx:.0f},-20 C{sx + 80:.0f},180 {sx - 120:.0f},380 {sx - 60:.0f},{H + 20}"/></rect>')
 
     # prompt cards popping into the top-right corner, one answered after the other
-    cx, cy, cw = 852, 34, 316
+    cx, cy, cw = 874, 34, 298
     total = 12.0
     for n, (title, sub, body, buttons) in enumerate((CARD1, CARD2)):
         t_in, t_out = (0.8, 5.4) if n == 0 else (6.8, 11.4)
